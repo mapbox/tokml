@@ -160,3 +160,12 @@ function file(f) {
 function output(f) {
     return fs.readFileSync(__dirname + '/data/' + f, 'utf8');
 }
+
+test('keep the geometry of a feature with null properties', function(t) {
+    var point = { type: 'Point', coordinates: [12, 34] };
+    var feature = { type: 'Feature', geometry: point, properties: null };
+    t.equal(tokml(feature), tokml(point));
+    t.equal(tokml(feature, { simplestyle: true }), tokml(point, { simplestyle: true }));
+    t.equal(feature.properties, null);
+    t.end();
+});

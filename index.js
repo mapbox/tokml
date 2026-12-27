@@ -24,25 +24,26 @@ module.exports = function tokml(geojson, options) {
 
 function feature(options, styleHashesArray) {
     return function(_) {
-        if (!_.properties || !geometry.valid(_.geometry)) return '';
+        if (!geometry.valid(_.geometry)) return '';
+        var properties = _.properties || {};
         var geometryString = geometry.any(_.geometry);
         if (!geometryString) return '';
         
         var styleDefinition = '',
             styleReference = '';
         if (options.simplestyle) {
-            var styleHash = hashStyle(_.properties);
+            var styleHash = hashStyle(properties);
             if (styleHash) {
-                if (geometry.isPoint(_.geometry) && hasMarkerStyle(_.properties)) {
+                if (geometry.isPoint(_.geometry) && hasMarkerStyle(properties)) {
                     if (styleHashesArray.indexOf(styleHash) === -1) {
-                        styleDefinition = markerStyle(_.properties, styleHash);
+                        styleDefinition = markerStyle(properties, styleHash);
                         styleHashesArray.push(styleHash);
                     }
                     styleReference = tag('styleUrl', '#' + styleHash);
                 } else if ((geometry.isPolygon(_.geometry) || geometry.isLine(_.geometry)) && 
-                    hasPolygonAndLineStyle(_.properties)) {
+                    hasPolygonAndLineStyle(properties)) {
                     if (styleHashesArray.indexOf(styleHash) === -1) {
-                        styleDefinition = polygonAndLineStyle(_.properties, styleHash);
+                        styleDefinition = polygonAndLineStyle(properties, styleHash);
                         styleHashesArray.push(styleHash);
                     }
                     styleReference = tag('styleUrl', '#' + styleHash);
@@ -52,10 +53,10 @@ function feature(options, styleHashesArray) {
         }
         
         return styleDefinition + tag('Placemark',
-            name(_.properties, options) +
-            description(_.properties, options) +
-            extendeddata(_.properties) +
-            timestamp(_.properties, options) +
+            name(properties, options) +
+            description(properties, options) +
+            extendeddata(properties) +
+            timestamp(properties, options) +
             geometryString +
             styleReference);
     };
